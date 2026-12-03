@@ -103,6 +103,7 @@ def test_escalate_ticket_and_keep_escalation_time_on_retry(
 
     assert first["status"] == "escalated"
     assert first["escalated_at"] is not None
+    assert first["assigned_to"] == "human_support"
     assert second["escalated_at"] == first["escalated_at"]
 
 

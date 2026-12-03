@@ -80,6 +80,7 @@ class InMemoryTicketRepository:
             updated_values = changes.model_dump(exclude_unset=True)
             if updated_values.get("status") == TicketStatus.ESCALATED:
                 updated_values["escalated_at"] = current.escalated_at or now
+                updated_values["assigned_to"] = "human_support"
             updated = current.model_copy(
                 update={**updated_values, "updated_at": now},
                 deep=True,
@@ -101,6 +102,7 @@ class InMemoryTicketRepository:
                     "status": TicketStatus.ESCALATED,
                     "escalated_at": now,
                     "updated_at": now,
+                    "assigned_to": "human_support",
                 },
                 deep=True,
             )

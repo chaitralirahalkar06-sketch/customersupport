@@ -22,6 +22,7 @@ class TicketStatus(str, Enum):
 
 class TicketPriority(str, Enum):
     LOW = "low"
+    MEDIUM = "medium"
     NORMAL = "normal"
     HIGH = "high"
     URGENT = "urgent"
@@ -33,11 +34,13 @@ NonEmptyText = Annotated[str, Field(min_length=1, max_length=5000)]
 class ChatRequest(APIModel):
     message: NonEmptyText
     customer_name: Annotated[str, Field(min_length=1, max_length=100)] | None = None
+    conversation_id: UUID | None = None
 
 
 class ChatResponse(APIModel):
     reply: str
     suggested_action: str
+    conversation_id: UUID
 
 
 class TicketCreate(APIModel):
@@ -78,6 +81,7 @@ class Ticket(APIModel):
     created_at: datetime
     updated_at: datetime
     escalated_at: datetime | None = None
+    assigned_to: str | None = None
 
 
 class TicketListResponse(APIModel):

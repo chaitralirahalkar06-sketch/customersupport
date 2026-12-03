@@ -10,6 +10,10 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from backend.agent.agent import (
+    SupportAgent,
+    SupportAgentService,
+)
 from backend.database.repository import InMemoryTicketRepository, TicketRepository
 from backend.routes.chat import router as chat_router
 from backend.routes.tickets import router as tickets_router
@@ -52,8 +56,11 @@ def _configured_cors_origins() -> list[str]:
     return origins
 
 
-def create_app(repository: TicketRepository | None = None) -> FastAPI:
-    """Create an application instance, optionally with a custom ticket repository."""
+def create_app(
+    repository: TicketRepository | None = None,
+    support_agent: SupportAgentService | None = None,
+) -> FastAPI:
+    """Create an application with an injectable repository and support agent."""
     logging.basicConfig(
         level=os.getenv("LOG_LEVEL", "INFO").upper(),
         format="%(asctime)s %(levelname)s %(name)s %(message)s",
@@ -63,7 +70,11 @@ def create_app(repository: TicketRepository | None = None) -> FastAPI:
         description="Customer support chat and ticket management API.",
         version="1.0.0",
     )
-    application.state.ticket_repository = repository or InMemoryTicketRepository()
+    ticket_repository = repository if repository is not None else InMemoryTicketRepository()
+    application.state.ticket_repository = ticket_repository
+    application.state.support_agent = (
+        support_agent if support_agent is not None else SupportAgent(ticket_repository)
+    )
 
     application.add_middleware(
         CORSMiddleware,

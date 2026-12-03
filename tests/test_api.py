@@ -1,10 +1,23 @@
 """Tests for the SupportSphere HTTP API."""
 
+from uuid import UUID
+
 import pytest
 from fastapi.testclient import TestClient
 
+from backend.agent.agent import AgentExecutionError
 from backend.database.repository import InMemoryTicketRepository
 from backend.main import create_app
+
+
+class FakeSupportAgent:
+    async def respond(
+        self,
+        message: str,
+        conversation_id: UUID,
+        customer_name: str | None = None,
+    ) -> str:
+        return f"Handled {message} for {customer_name or 'customer'}."
 
 
 @pytest.fixture
@@ -18,15 +31,60 @@ def test_health_and_swagger_docs(client: TestClient) -> None:
     assert client.get("/openapi.json").status_code == 200
 
 
-def test_chat_acknowledges_customer_request(client: TestClient) -> None:
+def test_chat_uses_the_agent_and_returns_a_conversation_id() -> None:
+    conversation_id = UUID("00000000-0000-0000-0000-000000000123")
+    client = TestClient(
+        create_app(
+            InMemoryTicketRepository(),
+            FakeSupportAgent(),
+        )
+    )
     response = client.post(
         "/api/chat",
-        json={"message": "I need help with my order", "customer_name": "Ari"},
+        json={
+            "message": "I need help with my order",
+            "customer_name": "Ari",
+            "conversation_id": str(conversation_id),
+        },
     )
 
     assert response.status_code == 200
-    assert "received" in response.json()["reply"].lower()
-    assert response.json()["suggested_action"] == "Create a ticket at POST /api/tickets."
+    assert response.json()["reply"] == "Handled I need help with my order for Ari."
+    assert response.json()["conversation_id"] == str(conversation_id)
+    assert "conversation_id" in response.json()["suggested_action"]
+
+
+def test_chat_reports_missing_gemini_configuration(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    client = TestClient(create_app(InMemoryTicketRepository()))
+
+    response = client.post("/api/chat", json={"message": "Hello"})
+
+    assert response.status_code == 503
+    assert "GOOGLE_API_KEY" in response.json()["detail"]
+
+
+def test_chat_reports_agent_provider_failure() -> None:
+    class BrokenSupportAgent:
+        async def respond(
+            self,
+            message: str,
+            conversation_id: UUID,
+            customer_name: str | None = None,
+        ) -> str:
+            raise AgentExecutionError("provider unavailable")
+
+    client = TestClient(
+        create_app(InMemoryTicketRepository(), BrokenSupportAgent())
+    )
+
+    response = client.post("/api/chat", json={"message": "Hello"})
+
+    assert response.status_code == 502
+    assert response.json()["detail"] == "The support agent is temporarily unavailable."
 
 
 @pytest.mark.parametrize(

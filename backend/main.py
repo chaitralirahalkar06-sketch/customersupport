@@ -1,1 +1,121 @@
-"""FastAPI application entry point placeholder for a later implementation stage."""
+"""SupportSphere FastAPI application."""
+
+import logging
+import os
+from time import perf_counter
+from urllib.parse import urlsplit
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from backend.database.repository import InMemoryTicketRepository, TicketRepository
+from backend.routes.chat import router as chat_router
+from backend.routes.tickets import router as tickets_router
+
+logger = logging.getLogger("supportsphere")
+DEFAULT_CORS_ORIGINS = (
+    "http://localhost:3000,"
+    "http://127.0.0.1:3000,"
+    "http://localhost:8000,"
+    "http://127.0.0.1:8000"
+)
+
+
+def _configured_cors_origins() -> list[str]:
+    configured = os.getenv("SUPPORTSPHERE_CORS_ORIGINS", DEFAULT_CORS_ORIGINS)
+    origins = [origin.strip().rstrip("/") for origin in configured.split(",") if origin.strip()]
+
+    for origin in origins:
+        parsed = urlsplit(origin)
+        if (
+            origin == "*"
+            or parsed.scheme not in {"http", "https"}
+            or not parsed.netloc
+            or not parsed.hostname
+            or parsed.path
+            or parsed.query
+            or parsed.fragment
+            or parsed.username
+            or parsed.password
+        ):
+            raise ValueError(
+                "SUPPORTSPHERE_CORS_ORIGINS must contain explicit HTTP(S) origins "
+                "without paths or wildcards."
+            )
+        try:
+            parsed.port
+        except ValueError as exc:
+            raise ValueError("SUPPORTSPHERE_CORS_ORIGINS contains an invalid port.") from exc
+
+    return origins
+
+
+def create_app(repository: TicketRepository | None = None) -> FastAPI:
+    """Create an application instance, optionally with a custom ticket repository."""
+    logging.basicConfig(
+        level=os.getenv("LOG_LEVEL", "INFO").upper(),
+        format="%(asctime)s %(levelname)s %(name)s %(message)s",
+    )
+    application = FastAPI(
+        title="SupportSphere API",
+        description="Customer support chat and ticket management API.",
+        version="1.0.0",
+    )
+    application.state.ticket_repository = repository or InMemoryTicketRepository()
+
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=_configured_cors_origins(),
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT"],
+        allow_headers=["Authorization", "Content-Type"],
+    )
+
+    @application.middleware("http")
+    async def log_requests(request: Request, call_next):
+        started = perf_counter()
+        try:
+            response = await call_next(request)
+        except Exception:
+            logger.exception("Unhandled request error for %s %s", request.method, request.url.path)
+            raise
+        logger.info(
+            "%s %s returned %d in %.3f seconds",
+            request.method,
+            request.url.path,
+            response.status_code,
+            perf_counter() - started,
+        )
+        return response
+
+    @application.exception_handler(RequestValidationError)
+    async def validation_exception_handler(
+        request: Request, exc: RequestValidationError
+    ) -> JSONResponse:
+        del request
+        errors = [
+            {"loc": error["loc"], "msg": error["msg"], "type": error["type"]}
+            for error in exc.errors()
+        ]
+        return JSONResponse(status_code=422, content={"detail": errors})
+
+    @application.exception_handler(Exception)
+    async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+        logger.exception("Unhandled application error for %s %s", request.method, request.url.path)
+        return JSONResponse(
+            status_code=500,
+            content={"detail": "An unexpected server error occurred."},
+        )
+
+    @application.get("/health", tags=["health"])
+    async def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    application.include_router(chat_router, prefix="/api")
+    application.include_router(tickets_router, prefix="/api")
+    return application
+
+
+app = create_app()

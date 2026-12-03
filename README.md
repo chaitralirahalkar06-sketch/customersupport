@@ -1,32 +1,58 @@
-# customersupport
+# SupportSphere
 
-## SupportSphere
+SupportSphere provides a FastAPI backend for customer support chat and ticket
+management, alongside the project's initial frontend and deployment scaffolding.
 
-SupportSphere is a planned AI-powered customer support agent. This repository
-contains the initial project scaffold; application behavior and deployment
-automation will be implemented in later stages.
+## Backend setup
 
-### Planned stack
+Use Python 3.10 or later:
 
-- Python, FastAPI, and Google ADK with the Gemini API
-- HTML, CSS, and JavaScript
-- AWS DynamoDB for support data
-- Docker, AWS ECR, AWS EC2, and Jenkins for deployment
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r backend/requirements.txt
+uvicorn backend.main:app --reload
+```
 
-### Repository layout
+The API is available at `http://127.0.0.1:8000`. Interactive Swagger
+documentation is at `/docs`; the OpenAPI schema is at `/openapi.json`.
 
-- `backend/` - API, agent, data access, routes, and request/response models
-- `frontend/` - initial customer and administration page placeholders
-- `tests/` - test-suite placeholders
+## API endpoints
+
+- `GET /health` - application health check
+- `POST /api/chat` - acknowledge a customer request and suggest a tracked ticket
+- `POST /api/tickets` - create a support ticket
+- `GET /api/tickets` - list tickets; supports `status`, `limit`, and `offset`
+- `GET /api/tickets/{ticket_id}` - retrieve a ticket
+- `PUT /api/tickets/{ticket_id}` - update ticket details or status
+- `POST /api/tickets/{ticket_id}/escalate` - escalate a ticket
+
+Run the automated API tests from the repository root:
+
+```bash
+python -m pytest
+```
+
+## Local storage and configuration
+
+Tickets are held in a thread-safe in-memory repository. Data is lost when the
+process restarts, and multiple application workers do not share data. The
+repository protocol is the seam for a future DynamoDB implementation; DynamoDB
+is not connected by this local backend.
+
+`SUPPORTSPHERE_CORS_ORIGINS` is a comma-separated list of explicit HTTP(S)
+origins. It defaults to localhost development origins and rejects wildcards.
+Set it to the frontend's exact origin when deploying. `LOG_LEVEL` controls
+application logging and defaults to `INFO`.
+
+Never commit `.env` files or credentials. `.env.example` contains placeholders.
+This API does not yet implement authentication or authorization and should not
+be exposed publicly until those controls are added.
+
+## Repository layout
+
+- `backend/` - FastAPI application, route modules, schemas, and data access
+- `frontend/` - initial customer and administration pages
+- `tests/` - automated API tests
 - `docs/` - architecture notes
 - `scripts/` - project scripts
-
-### Local setup
-
-1. Create and activate a Python virtual environment.
-2. Install backend dependencies with `python -m pip install -r backend/requirements.txt`.
-3. Copy `.env.example` to `.env` and set values locally. Never commit `.env` or
-   put credentials in source control.
-
-The scaffold does not yet include a runnable API, frontend behavior, cloud
-resources, or a deployable CI/CD pipeline.

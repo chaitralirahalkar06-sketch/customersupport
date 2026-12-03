@@ -1,7 +1,9 @@
 # SupportSphere architecture
 
-This document records the intended high-level shape of the project. It is not
-an implementation specification for the deployment stage.
+The backend currently provides a FastAPI API and a process-local ticket
+repository. `TicketRepository` is the persistence boundary for a future
+DynamoDB adapter. Chat currently acknowledges requests without an external AI
+integration.
 
 ```text
 Browser frontend
@@ -15,6 +17,7 @@ AWS DynamoDB
 Jenkins -> Docker image -> AWS ECR -> AWS EC2
 ```
 
-The initial scaffold does not create cloud resources, configure credentials, or
-deploy an application. Network boundaries, authentication, authorization,
+The local backend does not create cloud resources, configure credentials, or
+deploy an application. In-memory tickets are lost on process restart and are
+not shared across workers. Network boundaries, authentication, authorization,
 table design, and operational requirements must be defined before deployment.

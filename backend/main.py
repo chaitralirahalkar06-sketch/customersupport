@@ -6,6 +6,7 @@ from pathlib import Path
 from time import perf_counter
 from urllib.parse import urlsplit
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -33,6 +34,15 @@ DEFAULT_CORS_ORIGINS = (
     "http://localhost:8000,"
     "http://127.0.0.1:8000"
 )
+
+
+def _load_environment() -> None:
+    load_dotenv(dotenv_path=Path(__file__).resolve().parent.parent / ".env")
+
+
+def _create_default_app() -> FastAPI:
+    _load_environment()
+    return create_app()
 
 
 def _configured_cors_origins() -> list[str]:
@@ -189,4 +199,4 @@ def create_app(
     return application
 
 
-app = create_app()
+app = _create_default_app()

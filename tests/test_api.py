@@ -1,5 +1,7 @@
 """Tests for the SupportSphere HTTP API."""
 
+import os
+from pathlib import Path
 from uuid import UUID
 
 import pytest
@@ -7,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from backend.agent.agent import AgentExecutionError
 from backend.database.repository import InMemoryTicketRepository
+from backend import main
 from backend.main import create_app
 
 
@@ -23,6 +26,37 @@ class FakeSupportAgent:
 @pytest.fixture
 def client() -> TestClient:
     return TestClient(create_app(InMemoryTicketRepository()))
+
+
+def test_project_dotenv_is_loaded_before_agent_initialization(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    project_root = tmp_path / "project"
+    backend_dir = project_root / "backend"
+    backend_dir.mkdir(parents=True)
+    (backend_dir / "main.py").touch()
+    (project_root / ".env").write_text(
+        "SUPPORTSPHERE_TEST_SETTING=loaded-from-project-env\n",
+        encoding="utf-8",
+    )
+    working_directory = tmp_path / "different-working-directory"
+    working_directory.mkdir()
+    monkeypatch.chdir(working_directory)
+    monkeypatch.setattr(main, "__file__", str(backend_dir / "main.py"))
+    monkeypatch.delenv("SUPPORTSPHERE_TEST_SETTING", raising=False)
+
+    initialized_with: list[str | None] = []
+
+    class CapturingSupportAgent:
+        def __init__(self, repository) -> None:
+            del repository
+            initialized_with.append(os.getenv("SUPPORTSPHERE_TEST_SETTING"))
+
+    monkeypatch.setattr(main, "SupportAgent", CapturingSupportAgent)
+    main._create_default_app()
+
+    assert initialized_with == ["loaded-from-project-env"]
 
 
 def test_health_and_swagger_docs(client: TestClient) -> None:

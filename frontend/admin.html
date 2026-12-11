@@ -3,12 +3,24 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Admin | SupportSphere</title>
+    <meta name="description" content="SupportSphere administration area status.">
+    <title>Administration unavailable | SupportSphere</title>
+    <link rel="stylesheet" href="/static/style.css">
   </head>
-  <body>
-    <main>
-      <h1>Administration</h1>
-      <p>Administration functionality will be added in a later implementation stage.</p>
+  <body data-page="admin">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="SupportSphere home"><span class="brand-mark" aria-hidden="true">S</span><span>SupportSphere</span></a>
+      <nav class="site-nav" aria-label="Main navigation"><a href="/chat">Customer chat</a><a href="/dashboard">Ticket dashboard</a></nav>
+    </header>
+    <main class="container page-main admin-main">
+      <section class="admin-notice panel">
+        <span class="admin-lock" aria-hidden="true">⌁</span>
+        <p class="eyebrow">Administration area</p>
+        <h1>Not yet available</h1>
+        <p>This administration area is not available yet. No administrative tools or access controls are provided here.</p>
+        <a class="button button-primary" href="/">Return to SupportSphere</a>
+      </section>
     </main>
+    <footer class="site-footer"><div class="container footer-inner"><a class="brand brand-footer" href="/"><span class="brand-mark" aria-hidden="true">S</span><span>SupportSphere</span></a><p>Thoughtful support, one conversation at a time.</p><a href="/admin" class="footer-admin-link" aria-current="page">Administration</a></div></footer>
   </body>
 </html>

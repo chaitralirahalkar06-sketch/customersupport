@@ -3,12 +3,83 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Support chat | SupportSphere</title>
+    <meta name="description" content="Chat with the SupportSphere AI support assistant.">
+    <title>Customer chat | SupportSphere</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/script.js" defer></script>
   </head>
-  <body>
-    <main>
-      <h1>Support chat</h1>
-      <p>Chat functionality will be added in a later implementation stage.</p>
+  <body data-page="chat">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="SupportSphere home"><span class="brand-mark" aria-hidden="true">S</span><span>SupportSphere</span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a class="nav-current" href="/chat" aria-current="page">Customer chat</a>
+        <a href="/dashboard">Ticket dashboard</a>
+      </nav>
+    </header>
+
+    <main class="container page-main">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">We’re here to help</p>
+          <h1>Let’s talk it through.</h1>
+          <p>Ask a question or tell us what’s going on. We’ll find the right next step together.</p>
+        </div>
+        <a class="button button-secondary button-small" href="/dashboard">Track a ticket</a>
+      </div>
+
+      <div class="chat-layout">
+        <section class="chat-panel panel" aria-labelledby="chat-title">
+          <div class="chat-panel-heading">
+            <span class="mini-avatar">S</span>
+            <div><h2 id="chat-title">SupportSphere assistant</h2><p><span class="online-dot"></span> Ready to help</p></div>
+          </div>
+          <div class="message-history" id="message-history" role="log" aria-live="polite" aria-relevant="additions">
+            <article class="message message-assistant">
+              <span class="message-avatar" aria-hidden="true">S</span>
+              <div class="message-content"><p>Hi! I’m your SupportSphere assistant. What can I help you with today?</p><time>SupportSphere</time></div>
+            </article>
+          </div>
+          <p class="form-feedback" id="chat-feedback" role="status" aria-live="polite"></p>
+          <form id="chat-form" class="chat-composer">
+            <label class="sr-only" for="chat-message">Your message</label>
+            <textarea id="chat-message" name="message" rows="2" maxlength="5000" placeholder="Write your message..." required></textarea>
+            <div class="composer-controls">
+              <label class="name-field" for="customer-name">Name <span>(optional)</span><input id="customer-name" name="customer_name" maxlength="100" autocomplete="name" placeholder="Your name"></label>
+              <button class="button button-primary" type="submit" id="send-message">Send message <span aria-hidden="true">↑</span></button>
+            </div>
+          </form>
+          <p class="privacy-note">For your safety, don’t send passwords, full card numbers, or security codes.</p>
+        </section>
+
+        <aside class="chat-aside">
+          <section class="aside-card">
+            <span class="aside-icon" aria-hidden="true">◎</span>
+            <h2>Need a tracked request?</h2>
+            <p>Create a support ticket with your contact email and issue details. You can check its status in the dashboard.</p>
+            <button class="button button-secondary button-full" type="button" id="toggle-ticket-form" aria-expanded="false" aria-controls="ticket-form">Create a support ticket</button>
+          </section>
+          <section class="ticket-form panel" id="ticket-form" hidden>
+            <div class="panel-heading">
+              <div><p class="eyebrow">Support request</p><h2>Create a ticket</h2></div>
+            </div>
+            <p class="muted-copy">Share the essentials and our support team can follow up.</p>
+            <form id="create-ticket-form" class="stacked-form">
+              <label for="ticket-subject">Subject<input id="ticket-subject" name="subject" required maxlength="150" placeholder="What do you need help with?"></label>
+              <label for="ticket-email">Email address<input id="ticket-email" name="customer_email" required type="email" autocomplete="email" placeholder="you@example.com"></label>
+              <label for="ticket-name">Name <span>(optional)</span><input id="ticket-name" name="customer_name" maxlength="100" autocomplete="name" placeholder="Your name"></label>
+              <label for="ticket-priority">Priority<select id="ticket-priority" name="priority">
+                <option value="normal">Normal</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="urgent">Urgent</option>
+              </select></label>
+              <label for="ticket-message">Issue details<textarea id="ticket-message" name="message" required maxlength="5000" rows="4" placeholder="Describe the issue..."></textarea></label>
+              <p class="form-feedback" id="ticket-feedback" role="status" aria-live="polite"></p>
+              <button class="button button-primary button-full" type="submit" id="create-ticket-button">Submit ticket</button>
+            </form>
+          </section>
+          <div class="help-note"><span aria-hidden="true">✦</span><p><strong>Prefer to check in?</strong><br>Visit your <a href="/dashboard">ticket dashboard</a> to review an existing request.</p></div>
+        </aside>
+      </div>
     </main>
+
+    <footer class="site-footer"><div class="container footer-inner"><a class="brand brand-footer" href="/"><span class="brand-mark" aria-hidden="true">S</span><span>SupportSphere</span></a><p>Thoughtful support, one conversation at a time.</p><a href="/admin" class="footer-admin-link">Administration</a></div></footer>
   </body>
 </html>

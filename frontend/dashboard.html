@@ -3,12 +3,62 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard | SupportSphere</title>
+    <meta name="description" content="Review and track SupportSphere support tickets.">
+    <title>Ticket dashboard | SupportSphere</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/script.js" defer></script>
   </head>
-  <body>
-    <main>
-      <h1>Support dashboard</h1>
-      <p>Dashboard functionality will be added in a later implementation stage.</p>
+  <body data-page="dashboard">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="SupportSphere home"><span class="brand-mark" aria-hidden="true">S</span><span>SupportSphere</span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/chat">Customer chat</a>
+        <a class="nav-current" href="/dashboard" aria-current="page">Ticket dashboard</a>
+      </nav>
+    </header>
+
+    <main class="container page-main">
+      <div class="page-heading dashboard-heading">
+        <div>
+          <p class="eyebrow">Your support, in view</p>
+          <h1>Ticket dashboard</h1>
+          <p>Review your support requests and check their latest status.</p>
+        </div>
+        <a class="button button-primary" href="/chat#ticket-form">Create a ticket <span aria-hidden="true">+</span></a>
+      </div>
+
+      <section class="dashboard-panel panel" aria-labelledby="tickets-heading">
+        <div class="dashboard-toolbar">
+          <div><h2 id="tickets-heading">Support tickets</h2><p id="ticket-count" class="muted-copy">Loading tickets...</p></div>
+          <div class="toolbar-actions">
+            <label class="filter-label" for="status-filter">Status
+              <select id="status-filter" name="status">
+                <option value="">All statuses</option>
+                <option value="open">Open</option>
+                <option value="in_progress">In progress</option>
+                <option value="resolved">Resolved</option>
+                <option value="closed">Closed</option>
+                <option value="escalated">Escalated</option>
+              </select>
+            </label>
+            <button class="button button-secondary button-small" type="button" id="refresh-tickets"><span class="refresh-icon" aria-hidden="true">↻</span> Refresh</button>
+          </div>
+        </div>
+        <p class="form-feedback dashboard-feedback" id="dashboard-feedback" role="alert" aria-live="assertive"></p>
+        <div class="ticket-list" id="ticket-list" aria-live="polite">
+          <div class="state-card" id="ticket-state"><span class="state-spinner" aria-hidden="true"></span><p>Loading your tickets...</p></div>
+        </div>
+      </section>
+
+      <section class="ticket-detail panel" id="ticket-detail" aria-labelledby="detail-heading" hidden>
+        <div class="detail-heading-row">
+          <div><p class="eyebrow">Request details</p><h2 id="detail-heading">Ticket details</h2></div>
+          <button class="button button-secondary button-small" type="button" id="close-ticket-detail">Close details</button>
+        </div>
+        <div id="ticket-detail-content"></div>
+      </section>
     </main>
+
+    <footer class="site-footer"><div class="container footer-inner"><a class="brand brand-footer" href="/"><span class="brand-mark" aria-hidden="true">S</span><span>SupportSphere</span></a><p>Thoughtful support, one conversation at a time.</p><a href="/admin" class="footer-admin-link">Administration</a></div></footer>
   </body>
 </html>

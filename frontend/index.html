@@ -3,12 +3,92 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>SupportSphere</title>
+    <meta name="description" content="Get helpful answers and track support requests with SupportSphere.">
+    <title>SupportSphere | Support, made simpler</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/script.js" defer></script>
   </head>
-  <body>
+  <body data-page="home">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="SupportSphere home">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>SupportSphere</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/chat">Customer chat</a>
+        <a href="/dashboard">Ticket dashboard</a>
+      </nav>
+    </header>
+
     <main>
-      <h1>SupportSphere</h1>
-      <p>Customer support experience coming in a later implementation stage.</p>
+      <section class="hero container">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> Here when you need us</p>
+          <h1>Customer support that feels <span class="text-accent">simple.</span></h1>
+          <p class="hero-lede">
+            Get quick, thoughtful help from our AI support assistant, or create a
+            ticket and follow your request from one convenient place.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="/chat">Start a conversation <span aria-hidden="true">→</span></a>
+            <a class="button button-secondary" href="/dashboard">View support tickets</a>
+          </div>
+          <p class="hero-note">No account needed to get started. Please never share passwords or payment security codes.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="support-card">
+            <div class="support-card-top">
+              <span class="mini-avatar">S</span>
+              <span><strong>SupportSphere</strong><small>AI support assistant</small></span>
+              <span class="online-dot"></span>
+            </div>
+            <div class="sample-bubble">Hi there! How can I help today?</div>
+            <div class="sample-bubble sample-bubble-user">I have a question about my order.</div>
+            <div class="sample-reply"><span class="reply-sparkle">✦</span> I can help with that. Tell me a little more.</div>
+            <div class="sample-input">Message SupportSphere <span aria-hidden="true">↗</span></div>
+          </div>
+          <div class="floating-note"><span class="floating-icon">✓</span> Your requests, all in one place</div>
+        </div>
+      </section>
+
+      <section class="value-section">
+        <div class="container">
+          <div class="section-heading">
+            <p class="eyebrow">A better way to get help</p>
+            <h2>Support, on your terms.</h2>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card">
+              <span class="feature-icon feature-icon-blue" aria-hidden="true">✦</span>
+              <h3>Helpful conversations</h3>
+              <p>Ask a question and get clear guidance from the AI support assistant.</p>
+              <a href="/chat" class="text-link">Talk to support <span aria-hidden="true">→</span></a>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon feature-icon-violet" aria-hidden="true">◎</span>
+              <h3>Track your requests</h3>
+              <p>Check ticket status, priority, and request details in your dashboard.</p>
+              <a href="/dashboard" class="text-link">Open dashboard <span aria-hidden="true">→</span></a>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon feature-icon-green" aria-hidden="true">↗</span>
+              <h3>Human follow-up</h3>
+              <p>Create a support ticket whenever your issue needs a closer look.</p>
+              <a href="/chat#ticket-form" class="text-link">Create a ticket <span aria-hidden="true">→</span></a>
+            </article>
+          </div>
+        </div>
+      </section>
     </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <a class="brand brand-footer" href="/"><span class="brand-mark" aria-hidden="true">S</span><span>SupportSphere</span></a>
+        <p>Thoughtful support, one conversation at a time.</p>
+        <a href="/admin" class="footer-admin-link">Administration</a>
+      </div>
+    </footer>
   </body>
 </html>

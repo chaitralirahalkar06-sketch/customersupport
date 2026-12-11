@@ -2,23 +2,31 @@
 
 import logging
 import os
+from pathlib import Path
 from time import perf_counter
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from backend.agent.agent import (
     SupportAgent,
     SupportAgentService,
+)
+from backend.database.dynamodb import (
+    DynamoDBDataError,
+    DynamoDBTicketRepository,
+    DynamoDBUnavailableError,
 )
 from backend.database.repository import InMemoryTicketRepository, TicketRepository
 from backend.routes.chat import router as chat_router
 from backend.routes.tickets import router as tickets_router
 
 logger = logging.getLogger("supportsphere")
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 DEFAULT_CORS_ORIGINS = (
     "http://localhost:3000,"
     "http://127.0.0.1:3000,"
@@ -56,6 +64,15 @@ def _configured_cors_origins() -> list[str]:
     return origins
 
 
+def _configured_ticket_repository() -> TicketRepository:
+    database = os.getenv("SUPPORTSPHERE_DATABASE", "memory").strip().lower()
+    if database == "memory":
+        return InMemoryTicketRepository()
+    if database == "dynamodb":
+        return DynamoDBTicketRepository()
+    raise ValueError("SUPPORTSPHERE_DATABASE must be 'memory' or 'dynamodb'.")
+
+
 def create_app(
     repository: TicketRepository | None = None,
     support_agent: SupportAgentService | None = None,
@@ -70,7 +87,14 @@ def create_app(
         description="Customer support chat and ticket management API.",
         version="1.0.0",
     )
-    ticket_repository = repository if repository is not None else InMemoryTicketRepository()
+    application.mount(
+        "/static",
+        StaticFiles(directory=FRONTEND_DIR),
+        name="static",
+    )
+    ticket_repository = (
+        repository if repository is not None else _configured_ticket_repository()
+    )
     application.state.ticket_repository = ticket_repository
     application.state.support_agent = (
         support_agent if support_agent is not None else SupportAgent(ticket_repository)
@@ -112,6 +136,26 @@ def create_app(
         ]
         return JSONResponse(status_code=422, content={"detail": errors})
 
+    @application.exception_handler(DynamoDBUnavailableError)
+    async def storage_unavailable_handler(
+        request: Request, exc: DynamoDBUnavailableError
+    ) -> JSONResponse:
+        del request, exc
+        return JSONResponse(
+            status_code=503,
+            content={"detail": "Ticket storage is temporarily unavailable."},
+        )
+
+    @application.exception_handler(DynamoDBDataError)
+    async def invalid_ticket_data_handler(
+        request: Request, exc: DynamoDBDataError
+    ) -> JSONResponse:
+        del request, exc
+        return JSONResponse(
+            status_code=500,
+            content={"detail": "An unexpected server error occurred."},
+        )
+
     @application.exception_handler(Exception)
     async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
         logger.exception("Unhandled application error for %s %s", request.method, request.url.path)
@@ -123,6 +167,22 @@ def create_app(
     @application.get("/health", tags=["health"])
     async def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @application.get("/", include_in_schema=False)
+    async def landing_page() -> FileResponse:
+        return FileResponse(FRONTEND_DIR / "index.html")
+
+    @application.get("/chat", include_in_schema=False)
+    async def chat_page() -> FileResponse:
+        return FileResponse(FRONTEND_DIR / "chat.html")
+
+    @application.get("/dashboard", include_in_schema=False)
+    async def dashboard_page() -> FileResponse:
+        return FileResponse(FRONTEND_DIR / "dashboard.html")
+
+    @application.get("/admin", include_in_schema=False)
+    async def admin_page() -> FileResponse:
+        return FileResponse(FRONTEND_DIR / "admin.html")
 
     application.include_router(chat_router, prefix="/api")
     application.include_router(tickets_router, prefix="/api")

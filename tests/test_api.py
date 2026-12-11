@@ -31,6 +31,28 @@ def test_health_and_swagger_docs(client: TestClient) -> None:
     assert client.get("/openapi.json").status_code == 200
 
 
+def test_frontend_pages_and_assets_are_served(client: TestClient) -> None:
+    landing = client.get("/")
+    chat_page = client.get("/chat")
+    dashboard_page = client.get("/dashboard")
+    admin_page = client.get("/admin")
+    script = client.get("/static/script.js")
+    stylesheet = client.get("/static/style.css")
+
+    assert landing.status_code == 200
+    assert "SupportSphere" in landing.text
+    assert chat_page.status_code == 200
+    assert 'data-page="chat"' in chat_page.text
+    assert dashboard_page.status_code == 200
+    assert 'data-page="dashboard"' in dashboard_page.text
+    assert admin_page.status_code == 200
+    assert "not yet available" in admin_page.text.lower()
+    assert script.status_code == 200
+    assert "application/json" not in script.headers["content-type"]
+    assert stylesheet.status_code == 200
+    assert "text/css" in stylesheet.headers["content-type"]
+
+
 def test_chat_uses_the_agent_and_returns_a_conversation_id() -> None:
     conversation_id = UUID("00000000-0000-0000-0000-000000000123")
     client = TestClient(
